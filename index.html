@@ -4,25 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <title>Mini App</title>
+  <title>Мой IP</title>
 </head>
 <body style="font-family:sans-serif;text-align:center;padding:24px;
-  background:var(--tg-theme-bg-color);color:var(--tg-theme-text-color)">
-  <h2 id="hello">привет пиздюк</h2>
-  <h1 id="count">0</h1>
-  <button onclick="inc()" style="font-size:20px;padding:12px 24px">+1</button>
+  background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#000)">
+  <h2>Твой IP-адрес:</h2>
+  <h1 id="ip">загрузка...</h1>
+  <p id="info"></p>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    const user = tg.initDataUnsafe?.user;
-    if (user) document.getElementById('hello').textContent = 'Привет, ' + user.first_name + '!';
-    let n = 0;
-    function inc() {
-      document.getElementById('count').textContent = ++n;
-      tg.HapticFeedback.impactOccurred('light');
-    }
+
+    fetch('https://ipapi.co/json/')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('ip').textContent = d.ip;
+        document.getElementById('info').textContent =
+          [d.city, d.country_name, d.org].filter(Boolean).join(', ');
+      })
+      .catch(() => {
+        // запасной вариант, если первый сервис недоступен
+        fetch('https://api.ipify.org?format=json')
+          .then(r => r.json())
+          .then(d => document.getElementById('ip').textContent = d.ip)
+          .catch(() => document.getElementById('ip').textContent = 'не удалось получить');
+      });
   </script>
 </body>
 </html>
